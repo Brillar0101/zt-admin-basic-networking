@@ -1,0 +1,209 @@
+= Managing Network Services and Firewalld
+
+== Overview
+
+In this module you will enable network services to start automatically at boot using `systemctl`, and then configure `firewalld` to control inbound and outbound traffic. You will work with zones, services, ports, and rich rules.
+
+== Enabling Services at Boot
+
+Many network-related services need to start automatically when the system boots. Check whether `chronyd` (the NTP time synchronization service) is enabled:
+
+[source,bash,role=execute]
+----
+systemctl is-enabled chronyd
+----
+
+If it shows `enabled`, the service is already configured to start at boot. Check its running status:
+
+[source,bash,role=execute]
+----
+systemctl status chronyd --no-pager
+----
+
+Enable and start the `cockpit.socket` service, which provides a web-based management interface:
+
+[source,bash,role=execute]
+----
+sudo systemctl enable --now cockpit.socket
+----
+
+[NOTE]
+====
+The `--now` flag combines `enable` (start at boot) and `start` (start immediately) into a single command.
+====
+
+Verify it is both enabled and active:
+
+[source,bash,role=execute]
+----
+systemctl is-enabled cockpit.socket
+----
+
+[source,bash,role=execute]
+----
+systemctl is-active cockpit.socket
+----
+
+== Introduction to firewalld
+
+RHEL uses `firewalld` as its default firewall management tool. Verify it is running:
+
+[source,bash,role=execute]
+----
+sudo systemctl status firewalld --no-pager
+----
+
+Check the default zone:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --get-default-zone
+----
+
+List all available zones:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --get-zones
+----
+
+== Viewing the Active Zone Configuration
+
+See what services and ports are currently allowed in the default zone:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-all
+----
+
+This shows the zone name, interfaces assigned to it, allowed services, ports, and any rich rules.
+
+== Adding a Service to the Firewall
+
+Allow the `http` service through the firewall permanently:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --permanent --add-service=http
+----
+
+[IMPORTANT]
+====
+The `--permanent` flag writes the rule to the persistent configuration. Without it, the rule is temporary and is lost on reload or reboot. Always use `--permanent` for rules you want to keep, then reload.
+====
+
+Reload firewalld to apply the permanent change:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --reload
+----
+
+Verify the service was added:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-services
+----
+
+== Opening a Specific Port
+
+Sometimes you need to open a port that does not correspond to a predefined service. Open TCP port 8080:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --permanent --add-port=8080/tcp
+----
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --reload
+----
+
+Verify:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-ports
+----
+
+== Working with Zones
+
+Move the primary interface to the `internal` zone to demonstrate zone assignment:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --permanent --zone=internal --change-interface=eth0
+----
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --reload
+----
+
+Check which zone the interface is now in:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --get-zone-of-interface=eth0
+----
+
+View the configuration of the `internal` zone:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --zone=internal --list-all
+----
+
+Move the interface back to the default zone:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --permanent --zone=public --change-interface=eth0
+----
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --reload
+----
+
+== Creating a Rich Rule
+
+Rich rules give fine-grained control. Create a rule that allows SSH access only from a specific subnet:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.0.0.0/8" service name="ssh" accept'
+----
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --reload
+----
+
+Verify the rich rule:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-rich-rules
+----
+
+== Removing the Rich Rule
+
+Clean up by removing the rich rule:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --permanent --remove-rich-rule='rule family="ipv4" source address="10.0.0.0/8" service name="ssh" accept'
+----
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --reload
+----
+
+== Summary
+
+You enabled network services at boot with `systemctl enable`, explored firewalld zones and their configuration, added services and ports to the firewall, assigned interfaces to zones, and created and removed rich rules.
+
+In the next module you will verify and troubleshoot network connectivity.

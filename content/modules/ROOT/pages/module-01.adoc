@@ -1,0 +1,77 @@
+= Introduction to RHEL Networking
+
+== Overview
+
+In this lab you will learn how to manage basic networking on Red Hat Enterprise Linux. Over the course of five modules you will configure IP addresses, set up hostname resolution, enable network services at boot, secure access with firewalld, and troubleshoot connectivity.
+
+This first module introduces the core networking tools available on RHEL and walks you through examining the current network state of your system.
+
+== Exploring Network Interfaces
+
+Start by listing all network interfaces on the system.
+
+[source,bash,role=execute]
+----
+ip link show
+----
+
+The output shows each interface along with its state (UP or DOWN) and its MAC address. The `lo` interface is the loopback device, and `eth0` (or similar) is your primary network interface.
+
+== Viewing IP Address Information
+
+Use the `ip addr` command to see IP addresses assigned to each interface.
+
+[source,bash,role=execute]
+----
+ip addr show
+----
+
+This displays both IPv4 and IPv6 addresses. Note the interface name, the `inet` (IPv4) and `inet6` (IPv6) lines, and the subnet prefix length (e.g., `/24`).
+
+== Introducing NetworkManager and nmcli
+
+RHEL uses NetworkManager as the default network management service. The `nmcli` command-line tool is the primary way to interact with it.
+
+Check that NetworkManager is running:
+
+[source,bash,role=execute]
+----
+systemctl status NetworkManager
+----
+
+List all network connections managed by NetworkManager:
+
+[source,bash,role=execute]
+----
+nmcli connection show
+----
+
+Each connection has a name, UUID, type, and associated device. The active connection is marked in the DEVICE column.
+
+== Viewing Connection Details
+
+To see the full details of a connection, use `nmcli connection show` followed by the connection name. Replace `eth0` with the connection name from the previous output if it differs:
+
+[source,bash,role=execute]
+----
+nmcli connection show eth0
+----
+
+This shows all properties of the connection, including IP addressing method, DNS servers, gateway, and more.
+
+== Checking the Routing Table
+
+View the current routing table to understand how traffic is directed:
+
+[source,bash,role=execute]
+----
+ip route show
+----
+
+The `default via` line shows the default gateway. Other entries show directly connected subnets.
+
+== Summary
+
+In this module you explored the RHEL networking stack using `ip`, `nmcli`, and `systemctl`. You identified the active interfaces, viewed IP addresses, examined NetworkManager connections, and checked the routing table.
+
+In the next module you will configure IPv4 and IPv6 addresses using `nmcli`.

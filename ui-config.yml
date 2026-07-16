@@ -1,0 +1,26 @@
+---
+
+antora:
+  name: modules
+  dir: www
+  modules:
+    - name: module-01
+      label: "Introduction to RHEL Networking"
+      solveButton: false
+    - name: module-02
+      label: "Configuring IPv4 and IPv6 Addresses"
+      solveButton: false
+    - name: module-03
+      label: "Configuring Hostname Resolution"
+      solveButton: false
+    - name: module-04
+      label: "Managing Network Services and Firewalld"
+      solveButton: false
+    - name: module-05
+      label: "Verifying and Troubleshooting Connectivity"
+      solveButton: false
+
+tabs:
+  - name: ">_ terminal"
+    url: /wetty
+

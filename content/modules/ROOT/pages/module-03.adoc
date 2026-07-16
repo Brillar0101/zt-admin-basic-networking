@@ -1,0 +1,144 @@
+= Configuring Hostname Resolution
+
+== Overview
+
+In this module you will set the system hostname, configure local name resolution via `/etc/hosts`, and review DNS client configuration. Proper hostname resolution is essential for service identification, logging, and inter-system communication.
+
+== Setting the System Hostname
+
+Check the current hostname:
+
+[source,bash,role=execute]
+----
+hostnamectl status
+----
+
+The output shows the static hostname, the icon name, chassis type, and operating system details.
+
+Set a new fully qualified hostname for the system:
+
+[source,bash,role=execute]
+----
+sudo hostnamectl set-hostname lab-rhel.example.com
+----
+
+Verify the change:
+
+[source,bash,role=execute]
+----
+hostnamectl status | grep "Static hostname"
+----
+
+[NOTE]
+====
+`hostnamectl set-hostname` updates `/etc/hostname` and notifies the running system immediately — no reboot is required.
+====
+
+== Configuring Local Name Resolution
+
+The `/etc/hosts` file provides static name-to-address mappings that take priority over DNS by default.
+
+View the current contents:
+
+[source,bash,role=execute]
+----
+cat /etc/hosts
+----
+
+Add entries for the system itself and a fictitious application server:
+
+[source,bash,role=execute]
+----
+echo "192.168.100.10  lab-rhel.example.com lab-rhel" | sudo tee -a /etc/hosts
+----
+
+[source,bash,role=execute]
+----
+echo "192.168.100.20  appserver.example.com appserver" | sudo tee -a /etc/hosts
+----
+
+Test that local resolution works:
+
+[source,bash,role=execute]
+----
+getent hosts lab-rhel.example.com
+----
+
+[source,bash,role=execute]
+----
+getent hosts appserver.example.com
+----
+
+The `getent hosts` command queries the Name Service Switch (NSS) in the same order applications use — typically `/etc/hosts` first, then DNS.
+
+== Understanding the Name Service Switch
+
+The resolution order is controlled by `/etc/nsswitch.conf`. View the `hosts` line:
+
+[source,bash,role=execute]
+----
+grep ^hosts /etc/nsswitch.conf
+----
+
+A typical output is `hosts: files dns myhostname`. This means the system checks `/etc/hosts` (`files`) first, then DNS (`dns`), then the local hostname plugin (`myhostname`).
+
+== Reviewing DNS Configuration
+
+NetworkManager manages DNS configuration. View the current DNS servers:
+
+[source,bash,role=execute]
+----
+nmcli device show eth0 | grep DNS
+----
+
+The `/etc/resolv.conf` file reflects these settings:
+
+[source,bash,role=execute]
+----
+cat /etc/resolv.conf
+----
+
+[TIP]
+====
+On RHEL, `/etc/resolv.conf` is managed by NetworkManager. To add a custom DNS server persistently, use `nmcli connection modify` rather than editing the file directly.
+====
+
+== Adding a DNS Server via nmcli
+
+Add a DNS server to the connection:
+
+[source,bash,role=execute]
+----
+nmcli connection modify eth0 +ipv4.dns 8.8.8.8
+----
+
+Apply the change:
+
+[source,bash,role=execute]
+----
+nmcli connection up eth0
+----
+
+Verify the new DNS server appears:
+
+[source,bash,role=execute]
+----
+nmcli device show eth0 | grep DNS
+----
+
+== Testing DNS Resolution
+
+Use `dig` to query a DNS name:
+
+[source,bash,role=execute]
+----
+dig example.com
+----
+
+The ANSWER section shows the resolved address, and the SERVER line shows which DNS server answered.
+
+== Summary
+
+You set the system hostname with `hostnamectl`, added static entries to `/etc/hosts`, reviewed the NSS resolution order, and configured a DNS server through `nmcli`. You verified resolution with `getent` and `dig`.
+
+In the next module you will configure network services to start at boot and manage firewalld.

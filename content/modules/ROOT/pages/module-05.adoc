@@ -1,0 +1,166 @@
+= Verifying and Troubleshooting Network Connectivity
+
+== Overview
+
+In this final module you will use standard Linux networking tools to verify connectivity, inspect listening sockets, test name resolution, and diagnose common issues. These skills are essential for day-to-day system administration.
+
+== Checking Interface Status
+
+Verify which interfaces are up and their current addresses:
+
+[source,bash,role=execute]
+----
+ip -brief addr show
+----
+
+The `-brief` flag provides a compact one-line-per-interface view showing the interface name, state, and assigned addresses.
+
+== Testing Connectivity with ping
+
+Test connectivity to the default gateway:
+
+[source,bash,role=execute]
+----
+ip route show default
+----
+
+Use `ping` to test reachability. Replace the gateway address with the one shown in the previous output:
+
+[source,bash,role=execute]
+----
+ping -c 3 $(ip route show default | awk '{print $3}')
+----
+
+[TIP]
+====
+Always use `-c` with `ping` to send a fixed number of packets. Without it, `ping` runs indefinitely and you must interrupt it with Ctrl+C.
+====
+
+Test IPv6 connectivity to the loopback address:
+
+[source,bash,role=execute]
+----
+ping -c 3 ::1
+----
+
+== Inspecting Listening Sockets with ss
+
+The `ss` command replaces the older `netstat` tool. List all listening TCP sockets:
+
+[source,bash,role=execute]
+----
+ss -tlnp
+----
+
+The flags mean:
+
+* `-t` — TCP sockets
+* `-l` — listening (waiting for connections)
+* `-n` — show port numbers instead of service names
+* `-p` — show the process using each socket
+
+Check for listening UDP sockets as well:
+
+[source,bash,role=execute]
+----
+ss -ulnp
+----
+
+== Checking Specific Port Availability
+
+Verify that the cockpit service you enabled earlier is listening on port 9090:
+
+[source,bash,role=execute]
+----
+ss -tlnp | grep 9090
+----
+
+If the output shows a line with `*:9090` or `0.0.0.0:9090`, the service is listening and ready to accept connections.
+
+== Verifying DNS Resolution with dig
+
+Use `dig` to query DNS for a specific hostname:
+
+[source,bash,role=execute]
+----
+dig lab-rhel.example.com
+----
+
+Since `lab-rhel.example.com` is defined in `/etc/hosts` rather than DNS, `dig` may not return a result (it queries DNS directly, not NSS). Confirm with `getent` which uses the full resolution chain:
+
+[source,bash,role=execute]
+----
+getent hosts lab-rhel.example.com
+----
+
+Query an external hostname via DNS:
+
+[source,bash,role=execute]
+----
+dig redhat.com +short
+----
+
+The `+short` flag returns only the answer — useful for scripting and quick checks.
+
+== Tracing the Network Path
+
+Use `tracepath` to identify the route packets take to a destination:
+
+[source,bash,role=execute]
+----
+tracepath -b redhat.com
+----
+
+[NOTE]
+====
+`tracepath` does not require root privileges, unlike `traceroute`. It shows each hop along with the round-trip time and MTU.
+====
+
+== Reviewing Connection State
+
+View all established TCP connections:
+
+[source,bash,role=execute]
+----
+ss -tnp
+----
+
+This shows only active (established) connections, which is useful for identifying what the system is currently communicating with.
+
+== Verifying Firewall State
+
+Confirm the current firewall rules match your expectations from the previous module:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-all
+----
+
+Check that the `http` service and port `8080/tcp` are still present:
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-services | grep http
+----
+
+[source,bash,role=execute]
+----
+sudo firewall-cmd --list-ports | grep 8080
+----
+
+== Reviewing Network Configuration Persistence
+
+Confirm that your network changes survive by checking the connection profile:
+
+[source,bash,role=execute]
+----
+nmcli connection show eth0 | grep -E "ipv4.addresses|ipv6.addresses|ipv4.dns"
+----
+
+This verifies that the secondary IPv4 address, IPv6 address, and DNS server you configured in earlier modules are saved in the persistent connection profile.
+
+== Summary
+
+You verified network connectivity with `ping`, inspected listening sockets with `ss`, tested DNS resolution with `dig` and `getent`, traced network paths with `tracepath`, and confirmed your firewall and network configuration.
+
+This concludes the *Manage Basic Networking on RHEL* lab. You have covered IPv4 and IPv6 address configuration, hostname resolution, network service management, firewalld, and connectivity troubleshooting — a solid foundation for day-to-day RHEL network administration.

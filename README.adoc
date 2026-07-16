@@ -1,0 +1,17 @@
+=== Manage Basic Networking on RHEL
+
+This lab teaches participants how to configure and manage basic networking on Red Hat Enterprise Linux. Topics include IPv4 and IPv6 address configuration with nmcli, hostname resolution, enabling network services at boot, firewalld management, and network troubleshooting.
+
+=== Lab Structure
+
+. *Module 01* — Introduction to RHEL Networking
+. *Module 02* — Configuring IPv4 and IPv6 Addresses
+. *Module 03* — Configuring Hostname Resolution
+. *Module 04* — Managing Network Services and Firewalld
+. *Module 05* — Verifying and Troubleshooting Connectivity
+
+=== Development
+
+. Edit your content in `content/modules/ROOT/pages/`
+. Use `git` to branch and commit your work
+. Push your work to your repo

@@ -1,0 +1,113 @@
+= Configuring IPv4 and IPv6 Addresses
+
+== Overview
+
+In this module you will use `nmcli` to configure static IPv4 and IPv6 addresses on the system. You will also learn how to modify existing connections and bring configuration changes into effect.
+
+== Viewing Current IP Configuration
+
+Before making changes, check the current IP configuration:
+
+[source,bash,role=execute]
+----
+nmcli device show eth0
+----
+
+Note the current IPv4 address and method (auto or manual).
+
+== Adding a Secondary IPv4 Address
+
+You can add a secondary static IPv4 address to the existing connection. This is useful for hosting multiple services on different addresses.
+
+Add a secondary IPv4 address to the `eth0` connection:
+
+[source,bash,role=execute]
+----
+nmcli connection modify eth0 +ipv4.addresses 192.168.100.10/24
+----
+
+[NOTE]
+====
+The `+` prefix appends to the existing list of addresses rather than replacing it. Without the `+`, the command would overwrite the current address.
+====
+
+== Applying the Changes
+
+Modifications made with `nmcli connection modify` are persistent but do not take effect until the connection is reactivated:
+
+[source,bash,role=execute]
+----
+nmcli connection up eth0
+----
+
+Verify the new address appears:
+
+[source,bash,role=execute]
+----
+ip addr show eth0
+----
+
+You should see both the original address and `192.168.100.10/24` listed under `inet`.
+
+== Configuring an IPv6 Address
+
+RHEL supports dual-stack networking. Add a static IPv6 address to the same connection:
+
+[source,bash,role=execute]
+----
+nmcli connection modify eth0 +ipv6.addresses fd00::10/64
+----
+
+[NOTE]
+====
+The `fd00::/64` prefix is a unique local address (ULA) range — the IPv6 equivalent of RFC 1918 private addresses. It is safe to use in labs and internal networks.
+====
+
+Reactivate the connection to apply:
+
+[source,bash,role=execute]
+----
+nmcli connection up eth0
+----
+
+Verify the IPv6 address is present:
+
+[source,bash,role=execute]
+----
+ip -6 addr show eth0
+----
+
+== Setting the IPv6 Method
+
+By default, NetworkManager may use SLAAC (automatic) for IPv6. Confirm the method allows manual addresses alongside automatic ones:
+
+[source,bash,role=execute]
+----
+nmcli connection show eth0 | grep ipv6.method
+----
+
+If the method is `auto`, the manually added addresses coexist with any auto-configured addresses. If you needed a purely manual configuration, you would set:
+
+[source,bash,role=execute]
+----
+nmcli connection show eth0 | grep ipv6.addresses
+----
+
+This confirms your static IPv6 address is saved in the connection profile.
+
+== Reviewing All Addresses
+
+Display a concise view of all addresses on the system:
+
+[source,bash,role=execute]
+----
+ip addr show eth0 | grep -E "inet |inet6 "
+----
+
+You should see your original IPv4 address, the secondary `192.168.100.10/24`, the link-local IPv6, and `fd00::10/64`.
+
+== Summary
+
+You configured a secondary static IPv4 address and a static IPv6 address using `nmcli connection modify`. You learned the difference between appending (`+`) and replacing addresses, and how to apply changes with `nmcli connection up`.
+
+In the next module you will configure hostname resolution.
