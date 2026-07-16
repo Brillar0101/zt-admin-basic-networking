@@ -1,4 +1,4 @@
-= Verifying and Troubleshooting Network Connectivity
+== Verifying and Troubleshooting Network Connectivity
 
 == Overview
 

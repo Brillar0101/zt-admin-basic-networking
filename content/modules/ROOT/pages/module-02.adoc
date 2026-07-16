@@ -1,4 +1,4 @@
-= Configuring IPv4 and IPv6 Addresses
+== Configuring IPv4 and IPv6 Addresses
 
 == Overview
 
